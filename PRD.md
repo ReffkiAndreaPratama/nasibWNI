@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD) — nasibWNI
 
 - **Nama Produk:** nasibWNI
-- **Perusahaan / Induk:** Titik Nol Nara
+- **Tim Pengembang:** Titik Nol Nara
 - **Acuan Kisi-kisi Resmi:** KepmenPANRB Nomor 674 Tahun 2026 (ditetapkan 20 November 2026)
 - **Versi Dokumen:** 2.0 (Final MVP Specification — termasuk Hybrid Tiering `VIP User`)
 
