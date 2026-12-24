@@ -1,11 +1,11 @@
 # System Architecture — nasibWNI
 
 ## 1. Pola Arsitektur
-**nasibWNI** menggunakan pola **Modular Monolith** (pemisahan modul domain tegas dalam satu binary backend Go) dengan *background worker* asinkron untuk job berat (upload/analisis kisi-kisi PDF dan generasi *draft* soal RAG). Modul **`vip_user`** (langganan perorangan) dan **`vip_mentor`** (kemitraan B2B *seat-limited*) dipisahkan secara tegas untuk mencegah kebocoran otorisasi.
+**nasibWNI** menggunakan pola **Modular Monolith** (pemisahan modul domain tegas dalam satu binary backend Go) dengan *background worker* asinkron untuk job berat (upload/analisis kisi-kisi PDF dan generasi *draft* soal RAG). Modul **`vip_user`** (langganan perorangan) dan **`vip_mentor`** (kemitraan B2B *seat-limited*) dipisahkan secara tegas untuk mencegah kebocoran otorisasi. Di sisi frontend, seluruh tombol dan elemen berulang mengikuti arsitektur **3 lapis komponen** yang terdokumentasi di **`docs/COMPONENTS.md`**.
 
 ## 2. Topologi Komponen
 ```text
-Browser (Next.js + Recharts + MediaPipe + WebSocket)
+Browser (Next.js + Tailwind v4 + Reusable UI + Recharts + MediaPipe + WebSocket)
         │  HTTPS / WSS (HttpOnly JWT Cookie)
         ▼
 Caddy / Nginx Reverse Proxy
@@ -73,7 +73,7 @@ backend/
 frontend/src/
 ├── app/
 │   ├── (public)/                   # Landing, login, register, verify-email
-│   ├── (app)/
+│   ├── (app)/                      # Shell: Navbar + SlidingSidebar + BottomNav (mobile)
 │   │   ├── verify-profile/         # Form Verifikasi Tahap 2
 │   │   ├── dashboard/              # Kuota, kredit, check-in, redeem VIP Mentor
 │   │   ├── vip/                    # Katalog VIP Harian/Mingguan, status aktif & perpanjang
@@ -84,11 +84,11 @@ frontend/src/
 │   │   ├── community/              # Feed Threads + Daily Drop ter-pin
 │   │   ├── u/[username]/           # Profil publik, VipBadge, follow, edit bio, izin cohort
 │   │   └── messages/               # DM split-pane (Utama & Permintaan)
-│   ├── exam/[sessionId]/           # Ruang ujian bebas distraksi (5 atau 110 soal + webcam)
-│   ├── mentor/
+│   ├── exam/[sessionId]/           # Ruang ujian bebas distraksi (tanpa SlidingSidebar/BottomNav)
+│   ├── mentor/                     # Shell: Navbar + SlidingSidebar khusus Mentor
 │   │   ├── page.tsx                # Dashboard cohort, analitik kelas, filter Perlu Perhatian
 │   │   └── cohorts/[cohortId]/members/[userId]/page.tsx
-│   └── admin/
+│   └── admin/                      # Shell: Navbar + SlidingSidebar khusus Admin
 │       ├── page.tsx                # Overview platform
 │       ├── blueprints/             # Upload PDF/DOCX/CSV/JSON & status worker
 │       ├── packets/                # Kurasi paket kategori 5 soal & Publish
@@ -98,17 +98,74 @@ frontend/src/
 │       ├── vip-plans/              # CRUD VIP User (Harian/Mingguan), subscribers, revoke
 │       ├── vip-mentors/            # Kontrak VIP Mentor B2B & reset kursi darurat
 │       └── audit-logs/             # Log audit read-only
+├── styles/
+│   └── globals.css                 # Token @theme Tailwind CSS v4 (warna & font resmi nasibWNI)
 ├── components/
-│   ├── layout/                     # Navbar, Sidebar, Footer (terpisah dari view)
-│   ├── modals/                     # CRUD, Check-in, Report, ProfileEdit, MentorFeedback
-│   ├── vip/                        # VipTierCard, VipBadge, MiniPacketQuotaPill
-│   ├── exam/                       # QuestionCard, Timer, NumberGrid, ProctorStatusPill, ReviewWatermark
-│   ├── progress/                   # ScoreTrendChart, SubTopicMasteryCard, WeaknessInsightCard
-│   ├── community/                  # DailyDropCard, ThreadItem, ReplyItem, FollowButton
-│   ├── chat/                       # ConversationList, ChatBubble, ChatInput
-│   └── ui/                         # Button, Badge, Skeleton, Toast, PaywallCard
-└── lib/                            # API client, WebSocket client, MediaPipe wrapper, Zod schemas
+│   ├── ui/                         # Lapisan 1 — Primitif atomik (bebas logika bisnis)
+│   │   ├── Button.tsx              # Varian: primary, secondary, outline, ghost, danger, vip, success
+│   │   ├── IconButton.tsx          # Tombol ikon wajib aria-label (touch target >= 44px default)
+│   │   ├── Badge.tsx               # Varian: neutral, primary, success, warning, danger, vip, info
+│   │   ├── Card.tsx                # Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter
+│   │   ├── Input.tsx               # Input + label, error, helperText, addon
+│   │   ├── Textarea.tsx            # Textarea + penghitung karakter (bio maks. 200)
+│   │   ├── Select.tsx
+│   │   ├── Checkbox.tsx            # Termasuk opt-in share_public_history (default false)
+│   │   ├── Switch.tsx
+│   │   ├── Avatar.tsx              # Fallback inisial + slot badge
+│   │   ├── Tabs.tsx                # Varian: underline, pill
+│   │   ├── Modal.tsx               # Basis semua modal CRUD & aksi ringan
+│   │   ├── Drawer.tsx              # Panel geser mobile (mis. grid nomor soal CAT)
+│   │   ├── ConfirmDialog.tsx       # Dibangun di atas Modal (submit ujian, revoke, sanksi)
+│   │   ├── Skeleton.tsx            # CardSkeleton, FeedSkeleton, TableSkeleton
+│   │   ├── EmptyState.tsx
+│   │   ├── Toast.tsx
+│   │   ├── StatCard.tsx            # KPI mono tabular-nums
+│   │   ├── ProgressBar.tsx
+│   │   ├── DataTable.tsx
+│   │   ├── PaginationCursor.tsx
+│   │   ├── Tooltip.tsx
+│   │   └── index.ts                # Barrel export: @/components/ui
+│   ├── layout/                     # Lapisan 2 — Shell navigasi (tanpa duplikasi link)
+│   │   ├── Navbar.tsx              # Burger (mobile), logo, CreditBadge, VipBadge, notif bell, avatar
+│   │   ├── SlidingSidebar.tsx      # Satu sumber link menu (desktop tetap, mobile animated drawer)
+│   │   ├── BottomNav.tsx           # Navigasi bawah mobile (maks. 5 menu inti di grup (app))
+│   │   ├── PageHeader.tsx          # Judul, subjudul, breadcrumb & slot aksi kanan
+│   │   ├── Footer.tsx
+│   │   └── index.ts                # Barrel export: @/components/layout
+│   ├── shared/                     # Lapisan 3 — Elemen lintas 2+ fitur
+│   │   ├── OptionButton.tsx        # Pilihan A–E tunggal (CAT, Mini Packet 5 soal, Daily Drop)
+│   │   ├── CountdownTimer.tsx      # Timer JetBrains Mono tabular-nums (ujian, Daily Drop, VIP)
+│   │   ├── UserIdentity.tsx        # Avatar + nama + @username + VipBadge (tanpa data privat)
+│   │   ├── StatusPill.tsx          # Mapper tunggal status backend ke Badge berwarna
+│   │   ├── SearchBar.tsx           # Input cari + debounce 350 ms
+│   │   ├── FileDropzone.tsx        # Drag & drop PDF/DOCX/CSV/JSON & aset gambar
+│   │   ├── CreditBadge.tsx
+│   │   ├── VipBadge.tsx
+│   │   ├── MiniPacketQuotaPill.tsx
+│   │   ├── FollowButton.tsx
+│   │   ├── PaywallCard.tsx
+│   │   ├── ReviewWatermark.tsx     # Overlay diagonal @username untuk review web terbuka
+│   │   └── index.ts                # Barrel export: @/components/shared
+│   ├── modals/                     # Modal bisnis spesifik (di atas ui/Modal & ui/ConfirmDialog)
+│   │                               # CheckinModal, ProfileEditModal, ReportModal, MentorFeedbackModal, CRUD admin
+│   ├── vip/                        # Khusus /vip: VipTierCard
+│   ├── exam/                       # Khusus /exam/[sessionId]: QuestionCard, NumberGrid, ProctorStatusPill, ProctorWidget
+│   ├── progress/                   # Khusus grafik: ScoreTrendChart, SubTopicMasteryCard, WeaknessInsightCard
+│   ├── community/                  # Khusus /community: DailyDropCard, ThreadItem, ReplyItem
+│   └── chat/                       # Khusus /messages: ConversationList, ChatBubble, ChatInput
+└── lib/
+    ├── cn.ts                       # Helper penggabung class Tailwind v4 (clsx + tailwind-merge)
+    ├── api-client.ts               # Wrapper fetch + error handling + credentials include
+    ├── ws-client.ts                # WebSocket DM client + auto-reconnect
+    ├── mediapipe.ts                # Wrapper @mediapipe/tasks-vision (client-side)
+    └── schemas/                    # Zod validation schemas
 ```
+
+### Konvensi Batas Lapisan Komponen Frontend (`docs/COMPONENTS.md`)
+- **`ui/` bebas logika bisnis & fetch API:** halaman di `app/` dilarang menulis tag `<button>`, `<input>`, badge status, modal, atau tabel mentah dengan class Tailwind duplikat — wajib impor dari barrel `@/components/ui`, `@/components/layout`, atau `@/components/shared`.
+- **Arah dependensi satu arah:** `app/` → folder domain / `modals/` → `shared/` & `layout/` → `ui/` → `lib/cn.ts`. Komponen di `ui/` tidak boleh mengimpor modul domain.
+- **Satu sumber navigasi:** daftar menu hanya hidup di `SlidingSidebar`; `Navbar` tidak menduplikasi tautan menu. `BottomNav` hanya aktif di route `(app)` dan disembunyikan pada `/exam/[sessionId]`, `/mentor/*`, dan `/admin/*`.
+- **Satu tombol pilihan ganda:** `OptionButton` (`min-h-11` / `44px`) digunakan bersama di **Full Tryout CAT**, **Mini Packet 5 soal**, dan **`DailyDropCard`**.
 
 ## 4. Sebelas Alur Data Kritis
 
@@ -123,8 +180,8 @@ frontend/src/
 ### Alur 2 — Tarik *Mini Packet* 5 Soal (`POST /api/v1/practice/pull`)
 1. Validasi `STAGE_2_VERIFIED` dan tidak ada sesi `IN_PROGRESS` lain.
 2. Cek status `VIP User` aktif (`vip:active:{uid}` / DB):
-   - **User Gratis:** batasi maks. **`2` paket/hari** melalui Redis atomic `INCR practice:daily:{uid}:{YYYYMMDD}` (reset `00.00 WIB`, kembalikan `429/402` jika melebihi batas). Set `payment_source = 'FREE_PRACTICE'`, `is_review_unlocked = false`.
-   - **`VIP User` aktif (`unlimited_mini_packet = true`):** terapkan *soft-cap* teknis **`20` paket/hari** (100 soal/hari) di Redis untuk mencegah *scraping*. Set `payment_source = 'USER_VIP'`, `is_review_unlocked = sub.allow_review_unlock`.
+   - **User Gratis:** batasi maks. **`2` paket/hari** melalui Redis atomic `INCR practice:daily:{uid}:{YYYYMMDD}` (zona `Asia/Jakarta`, reset `00.00 WIB`, TTL 48 jam; kembalikan `429`/`402` jika melebihi batas). Set `payment_source = 'FREE_PRACTICE'`, `is_review_unlocked = false`, `is_pdf_unlocked = false`.
+   - **`VIP User` aktif (`unlimited_mini_packet = true`):** terapkan *soft-cap* teknis **`20` paket/hari** (100 soal/hari) di Redis untuk mencegah *scraping*. Set `payment_source = 'USER_VIP'`, `user_vip_subscription_id = sub.id`, `is_review_unlocked = sub.allow_review_unlock`, `is_pdf_unlocked = sub.allow_pdf_export`.
 3. Pilih 1 paket `PUBLISHED` sesuai filter/`auto_weakest` yang `question_set_hash`-nya belum pernah dikerjakan user (fallback paling lama).
 4. Acak `display_order` (1–5) & `option_order` (bila `allow_option_shuffle = true`), simpan ke `exam_session_items` dalam 1 transaksi (tanpa mengirim kunci jawaban/pembahasan).
 
@@ -132,14 +189,15 @@ frontend/src/
 1. Validasi `STAGE_2_VERIFIED`, akun tidak `SUSPENDED`/`BANNED`, dan **maks. 1 sesi `IN_PROGRESS` aktif per user**.
 2. Hitung `attempt_no` untuk kombinasi `(user_id, package_id)` (hanya `attempt_no = 1` yang dihitung di Papan Peringkat Nasional).
 3. **Evaluasi Akses (Prioritas Ketat):**
-   - **Jika `visibility == 'VIP_MENTOR_ONLY'`:** wajib anggota `ACTIVE` di `vip_cohort_members` dengan masa kontrak aktif → `payment_source = 'VIP_COHORT'`, `is_review_unlocked = cohort.allow_review_unlock`.
-   - **Jika `PUBLIC` atau `VIP_USER_ONLY`:** dalam **1 DB Transaction**, lock baris `user_vip_subscriptions` aktif (`starts_at <= NOW() < ends_at`) dengan **`SELECT ... FOR UPDATE`**:
-     - Jika `is_unlimited_tryout == true`: cek jumlah sesi `USER_VIP` hari ini vs `daily_tryout_cap` dan 7 hari/pekan berjalan vs `weekly_tryout_cap` (UTC/WIB konsisten). Bila lolos → izinkan.
+   - **Jika `visibility == 'VIP_MENTOR_ONLY'`:** wajib anggota `ACTIVE` di `vip_cohort_members`, `vip_cohorts` berstatus `ACTIVE` dalam rentang `valid_from <= NOW() < valid_until`, dan paket terdaftar di `vip_cohort_packages` → `payment_source = 'VIP_COHORT'`, `is_review_unlocked = cohort.allow_review_unlock`, `is_pdf_unlocked = cohort.allow_pdf_export`.
+   - **Jika `PUBLIC` atau `VIP_USER_ONLY`:** dalam **1 DB Transaction**, lock baris `user_vip_subscriptions` aktif (`status = 'ACTIVE' AND starts_at <= NOW() < ends_at`) dengan **`SELECT ... FOR UPDATE`**:
+     - Jika `is_unlimited_tryout == true`: cek jumlah sesi `USER_VIP` hari ini vs `daily_tryout_cap` dan pekan/7 hari berjalan vs `weekly_tryout_cap` (zona **`Asia/Jakarta` / WIB** konsisten). Bila lolos → izinkan.
      - Jika `is_unlimited_tryout == false`: pastikan `remaining_tryout_quota > 0` lalu kurangi `1`.
-     - Set `payment_source = 'USER_VIP'`, `user_vip_subscription_id = sub.id`, `is_review_unlocked = sub.allow_review_unlock`. **Jangan** potong `free_tryout_quota` maupun `credit_balance`.
+     - Set `payment_source = 'USER_VIP'`, `user_vip_subscription_id = sub.id`, `is_review_unlocked = sub.allow_review_unlock`, `is_pdf_unlocked = sub.allow_pdf_export`. **Jangan** potong `free_tryout_quota` maupun `credit_balance`.
+     - Jika `visibility == 'VIP_USER_ONLY'` dan tidak memenuhi syarat / cap habis → kembalikan HTTP **`402 Payment Required`**.
    - **Fallback hanya untuk `PUBLIC`** (jika tidak punya VIP aktif atau jatah cap VIP sedang habis):
-     - Cek `free_tryout_quota > 0` → `FREE_QUOTA` (kurangi `1`).
-     - Cek `credit_balance >= exam_packages.credit_cost` → `CREDIT` (tulis `credit_transactions` + kurangi saldo).
+     - Cek `free_tryout_quota > 0` → `FREE_QUOTA` (kurangi `1`), `is_review_unlocked = false`, `is_pdf_unlocked = false`.
+     - Cek `credit_balance >= exam_packages.credit_cost` → `CREDIT` (tulis `credit_transactions` + kurangi saldo), `is_review_unlocked = false`, `is_pdf_unlocked = false`.
      - Selain itu → kembalikan HTTP **`402 Payment Required`** dengan opsi `VIP Harian / Mingguan` atau `Kredit`.
 4. Rakit **22 paket (6 TWK + 7 TIU + 9 TKP = 110 soal)** tanpa bentrok `question_id` maupun `parent_question_id`, acak urutan & opsi, lalu simpan snapshot ke `exam_session_items`.
 
@@ -148,7 +206,7 @@ frontend/src/
    - Untuk `order_type = 'UNLOCK_REVIEW'` (`Rp12.000`) atau `'VIP_USER_SUB'` plan `VIP_DAILY` (`Rp7.500`), kirim parameter `enabled_payments` Midtrans dengan **QRIS utama** agar margin tidak tergerus biaya tetap VA.
    - Untuk `VIP_WEEKLY` (`Rp39.000`) atau `'BUNDLE'`, aktifkan **QRIS + Virtual Account**.
 2. `POST /api/v1/webhooks/midtrans`: verifikasi *signature key* Midtrans → dalam **1 DB Transaction** `SELECT ... FOR UPDATE` baris `orders` → berhenti jika `order.status == 'PAID'` (idempotent):
-   - Jika **`UNLOCK_REVIEW`:** set `exam_sessions.is_review_unlocked = true` dan `allow_pdf_export` (tanda akses PDF permanen ditentukan dari kepemilikan order `UNLOCK_REVIEW` `PAID` atau hak cohort VIP Mentor!).
+   - Jika **`UNLOCK_REVIEW`:** set `exam_sessions.is_review_unlocked = true` dan **`exam_sessions.is_pdf_unlocked = true`** untuk `order.reference_id` (akses web + ekspor PDF permanen untuk sesi tersebut).
    - Jika **`VIP_USER_SUB`:** baca `user_vip_plans` → hitung `starts_at = MAX(NOW(), max_ends_at_aktif_user)` dan `ends_at = starts_at + duration_days` *(auto-stacking)* → `INSERT user_vip_subscriptions` dengan snapshot seluruh flag (`UNIQUE order_id` menjamin bebas duplikasi) → `INSERT user_notifications` (`VIP_USER_ACTIVATED`) → invalidasi cache Redis **`vip:active:{uid}`**.
 
 ### Alur 5 — *Face Proctoring* (Client-Side)
@@ -180,13 +238,13 @@ frontend/src/
 1. Saat `POST /api/v1/exams/:id/submit`, dalam **1 DB Transaction**: hitung skor & status PG dinamis → simpan agregasi `(category, sub_topic)` ke **`exam_session_topic_stats`** (`earned_score`, `max_score`) → `SUBMITTED` → invalidasi cache cohort Redis.
 2. Service `progress` menjadi satu sumber kebenaran kalkulasi tren, sub-topik gratis, dan 3 flag *Early Warning* (`INACTIVE_7D`, `SCORE_DROP_15`, `FAILED_PG_2X`). Endpoint mentor wajib memverifikasi kepemilikan cohort, status `ACTIVE`, `share_public_history`, dan `allow_review_unlock`. `mentor_feedbacks` memicu `user_notifications` (`MENTOR_FEEDBACK`) dalam 1 transaksi.
 
-## 5. Daftar Ringkas Endpoint API Utama
+## 5. Daftar Ringkas Endpoint API Utama *(Prefix: `/api/v1`)*
 | Domain | Endpoint Kunci |
 | :--- | :--- |
-| **Auth & Profil** | `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /profile/complete-verification`, `PATCH /profile/me`, `GET /users/:username`, `POST/DELETE /users/:id/follow`, `POST /users/:id/block` |
+| **Auth & Profil** | `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /profile/complete-verification`, `PATCH /profile/me`, `GET /users/:username`, `POST/DELETE /users/:id/follow`, `POST /users/:id/block`, `GET /notifications`, `PATCH /notifications/:id/read` |
 | **Kredit** | `GET /credits/ledger`, `POST /credits/checkin` |
 | **VIP User & Order** | `GET /vip-user/plans`, `GET /vip-user/subscription`, `POST /orders/checkout`, `POST /webhooks/midtrans` |
-| **Latihan & Tryout** | `GET /practice/categories`, `GET /practice/quota`, `POST /practice/pull`, `GET /exams/packages`, `POST /exams/start`, `PUT /exams/:id/answers`, `POST /exams/:id/proctor-log`, `POST /exams/:id/submit`, `GET /exams/:id/result`, `GET /exams/:id/review` *(paywall/VIP Mingguan)*, `GET /exams/:id/export-data` *(PDF gate ketat)* |
+| **Latihan & Tryout** | `GET /practice/categories`, `GET /practice/quota`, `POST /practice/pull`, `GET /exams/packages`, `POST /exams/start`, `GET /exams/:id`, `PUT /exams/:id/answers`, `POST /exams/:id/proctor-log`, `POST /exams/:id/submit`, `GET /exams/:id/result`, `GET /exams/:id/review` *(paywall/VIP Mingguan)*, `GET /exams/:id/export-data` *(PDF gate ketat)* |
 | **Progress** | `GET /progress/overview`, `GET /progress/trends`, `GET /progress/topics` *(gratis)*, `GET /progress/feedbacks`, `PATCH /progress/feedbacks/:id/read` |
 | **Daily Drop & Komunitas** | `GET /dailydrop/today`, `POST /dailydrop/today/answer`, `GET /threads`, `POST /threads`, `POST /threads/:id/replies`, `POST /likes`, `POST /reports` |
 | **DM Real-Time** | `GET /chat/conversations`, `PATCH /chat/conversations/:id/request`, `GET /chat/conversations/:id/messages`, `GET /chat/ws` |
