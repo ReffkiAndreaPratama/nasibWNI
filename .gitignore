@@ -1,0 +1,30 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Next.js / Node.js
+node_modules/
+.next/
+out/
+dist/
+npm-debug.log*
+.pnpm-store/
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+tmp/
+vendor/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# TypeScript cache
+*.tsbuildinfo
