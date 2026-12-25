@@ -1,0 +1,137 @@
+@import 'tailwindcss';
+
+/* Font asli self-host (woff2 variabel, ±68 KB total) — DESIGN.md §2.3 & §7.1 */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Design tokens — IDENTITAS nasibWNI (bukan templat generik) */
+:root {
+  --brand-primary: #c6363c;
+  --brand-primary-hover: #a92b30;
+  --brand-primary-soft: #fbecec;
+  --ink-900: #17171b;
+  --ink-700: #3c3c44;
+  --ink-500: #6f6f79;
+  --surface-paper: #faf8f5;
+  --surface-card: #ffffff;
+  --surface-subtle: #f1ede8;
+  --border-default: #e4dfd8;
+  --success: #2f8f5b;
+  --success-soft: #e8f5ee;
+  --warning: #d99a2b;
+  --warning-soft: #fdf4e3;
+  --info: #3568b2;
+  --gold: #e0a42b;
+  --font-jakarta: 'Plus Jakarta Sans';
+  --font-jetbrains: 'JetBrains Mono';
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+[data-theme='dark'] {
+  --brand-primary: #e2545a;
+  --brand-primary-hover: #f06b70;
+  --brand-primary-soft: #3a2226;
+  --ink-900: #f5f3f0;
+  --ink-700: #cfcbc4;
+  --ink-500: #9c9891;
+  --surface-paper: #121215;
+  --surface-card: #1c1c21;
+  --surface-subtle: #26262d;
+  --border-default: #34343d;
+  --success: #53b681;
+  --success-soft: #1d3529;
+  --warning-soft: #362c1a;
+}
+
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-soft: var(--brand-primary-soft);
+  --color-ink: var(--ink-900);
+  --color-ink-700: var(--ink-700);
+  --color-ink-500: var(--ink-500);
+  --color-paper: var(--surface-paper);
+  --color-card: var(--surface-card);
+  --color-subtle: var(--surface-subtle);
+  --color-line: var(--border-default);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  background: var(--surface-paper);
+  color: var(--ink-900);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--surface-paper);
+}
+
+/* Kicker editorial: label kecil monospace dengan garis merah */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-primary);
+}
+.kicker::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  background: var(--brand-primary);
+}
+
+.display {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.rule {
+  border-color: var(--border-default);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

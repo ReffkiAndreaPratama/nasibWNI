@@ -1,0 +1,38 @@
+name: Deploy nasibWNI ke VPS
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Jalankan seed awal'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          command_timeout: 20m
+          script: |
+            set -euo pipefail
+            cd /opt/nasibwni
+            git fetch origin
+            git pull --ff-only origin main
+            chmod 600 .env
+            docker compose -f docker-compose.yml up -d --build
+            for i in $(seq 1 30); do docker compose exec -T postgres pg_isready -U nasibwni -d nasibwni && break; sleep 2; done
+            docker compose exec -T postgres sh /migrations/run.sh
+            if [ "${{ inputs.seed }}" = "true" ]; then
+              docker compose exec -T api /usr/local/bin/seed
+            fi
+            docker compose exec -T api wget -qO- http://127.0.0.1:8080/api/v1/health
+            docker compose ps

@@ -1,36 +1,104 @@
+# nasibWNI — struktur Go backend + Next.js frontend + PostgreSQL + Redis + Caddy
 services:
   postgres:
-    image: pgvector/pgvector:pg16
-    container_name: nasibwni-postgres
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: nasibwni
-      POSTGRES_PASSWORD: nasibwni_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: nasibwni
-    ports:
-      - "5432:5432"
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - effective_cache_size=512MB
+      - work_mem=4MB
+      - maintenance_work_mem=64MB
+      - max_connections=30
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/migrations:/migrations:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nasibwni -d nasibwni"]
+      test: ['CMD-SHELL', 'pg_isready -U nasibwni -d nasibwni']
       interval: 5s
-      timeout: 5s
-      retries: 5
+      timeout: 3s
+      retries: 10
+    networks: [nasibwni_net]
 
   redis:
     image: redis:7-alpine
-    container_name: nasibwni-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
+    command: redis-server --maxmemory 128mb --maxmemory-policy noeviction --save "" --appendonly no
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
-      timeout: 5s
-      retries: 5
+      timeout: 3s
+      retries: 10
+    networks: [nasibwni_net]
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://nasibwni:${POSTGRES_PASSWORD}@postgres:5432/nasibwni
+      REDIS_URL: redis://redis:6379/0
+      PORT: '8080'
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    volumes:
+      - uploads:/app/uploads
+    networks: [nasibwni_net]
+
+  worker:
+    build:
+      context: ./backend
+    command: /usr/local/bin/worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://nasibwni:${POSTGRES_PASSWORD}@postgres:5432/nasibwni
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    volumes:
+      - uploads:/app/uploads
+    networks: [nasibwni_net]
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NODE_OPTIONS: --max-old-space-size=384
+    depends_on: [api]
+    networks: [nasibwni_net]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, web]
+    networks: [nasibwni_net]
 
 volumes:
-  postgres_data:
-  redis_data:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:
+
+networks:
+  nasibwni_net:

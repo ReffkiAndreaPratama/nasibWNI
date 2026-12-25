@@ -1,27 +1,49 @@
 package response
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"encoding/json"
+	"net/http"
+)
 
-// Envelope defines the standard JSON response structure.
 type Envelope struct {
-	Success bool        `json:"success"`
-	Message string      `json:"message,omitempty"`
-	Data    interface{} `json:"data,omitempty"`
-	Error   interface{} `json:"error,omitempty"`
+	Data  any          `json:"data,omitempty"`
+	Meta  *Meta        `json:"meta,omitempty"`
+	Error *ErrorDetail `json:"error,omitempty"`
 }
 
-// OK sends a 200 JSON response.
-func OK(c *fiber.Ctx, data interface{}) error {
-	return c.Status(fiber.StatusOK).JSON(Envelope{
-		Success: true,
-		Data:    data,
-	})
+type Meta struct {
+	Cursor  *string `json:"cursor"`
+	HasMore bool    `json:"hasMore"`
 }
 
-// Err sends an error JSON response with the given HTTP status code.
-func Err(c *fiber.Ctx, status int, msg string) error {
-	return c.Status(status).JSON(Envelope{
-		Success: false,
-		Message: msg,
-	})
+type ErrorDetail struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+	Details any    `json:"details,omitempty"`
+}
+
+func write(w http.ResponseWriter, status int, body Envelope) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(body)
+}
+
+func OK(w http.ResponseWriter, data any) {
+	write(w, http.StatusOK, Envelope{Data: data})
+}
+
+func OKWithMeta(w http.ResponseWriter, data any, meta Meta) {
+	write(w, http.StatusOK, Envelope{Data: data, Meta: &meta})
+}
+
+func Created(w http.ResponseWriter, data any) {
+	write(w, http.StatusCreated, Envelope{Data: data})
+}
+
+func Fail(w http.ResponseWriter, status int, code, message string, details ...any) {
+	var d any
+	if len(details) > 0 {
+		d = details[0]
+	}
+	write(w, status, Envelope{Error: &ErrorDetail{Code: code, Message: message, Details: d}})
 }

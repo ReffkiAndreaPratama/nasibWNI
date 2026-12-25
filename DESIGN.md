@@ -1,87 +1,213 @@
-# Design System & UI/UX Guidelines — nasibWNI
+# DESIGN — UI/UX & Identitas Visual: nasibWNI
 
-## 1. Identitas Visual & Prinsip Desain
-- **Brand:** **nasibWNI** *(by Nara Grup)* — terasa tegas, tepercaya, relatable bagi pejuang ASN, dan jauh dari kesan kaku/birokratis.
-- **Tema MVP:** **Light Mode saja** (optimasi kenyamanan membaca soal panjang 100 menit dan konsistensi kontras grafik). *Dark Mode masuk Phase 2.*
-- **Dua Nuansa, Satu Sistem:**
-  - **Ruang Ujian CAT & Latihan Paket 5 Soal:** tenang, minim distraksi, kontras tinggi.
-  - **Komunitas (Threads), Profil, VIP, DM & Progress:** hidup, cepat discan, ramah *mobile-first*.
-- **Arsitektur Komponen:** pisahkan `Navbar`, `Sidebar`, dan `Footer` dari konten halaman. Gunakan **Modal Pop-up** untuk aksi CRUD ringan (tulis *thread*, edit profil/bio, klaim *check-in*, lapor konten, redeem VIP Mentor, catatan mentor, tukar soal, dan form admin).
+| Field | Nilai |
+| --- | --- |
+| Produk | nasibWNI |
+| Versi dokumen | 1.0 (Planning) |
+| Prinsip | Modern, minimalis, profesional, berkarakter komunitas, bukan tampilan bimbel lama |
+| Referensi terkait | `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md` |
 
-## 2. Palet Warna Resmi
+## 1. Konsep UI/UX
+
+nasibWNI memadukan **ketenangan alat belajar** dan **kehangatan komunitas**:
+- Halaman akademik (bank soal, tryout) terasa fokus, bersih, minim distraksi, mirip ruang ujian yang tenang.
+- Halaman komunitas terasa ringan, cepat, dan akrab seperti feed percakapan, tanpa iklan agresif ataupun tombol "Beli Kelas".
+- Transisi antar dua dunia ini mulus lewat navigasi yang sama: pengguna bisa berhenti mengerjakan soal, membaca cerita teman, lalu kembali latihan tanpa kehilangan konteks.
+
+**Kata kunci desain:** *tenang, hangat, berani, solidaritas, jelas*.
+
+**Larangan visual:** meniru logo, palet khas, ikon, atau tata letak khas Threads/Instagram maupun platform bimbel tertentu; menggunakan foto wajah/orang sebagai simbol "pasti lulus"; menampilkan angka passing grade sebagai jaminan kelulusan.
+
+## 2. Identitas Visual
+
+### 2.1 Logo & Simbol
+- **Wordmark:** `nasibWNI` — huruf kecil `nasib`, kapital `WNI`, menggunakan Plus Jakarta Sans ExtraBold; `WNI` diberi aksen warna `Merah Kebangsaan`.
+- **Mark (ikon aplikasi):** dua tanda kurung melengkung yang saling mengapit sebuah titik/tanda centang kecil — melambangkan *"berjuang bersama menuju satu titik"*. Bentuk geometris sederhana, mudah dirender 24 px hingga 512 px, tidak menyerupai logo platform lain.
+- **Tagline (di landing/about):** *"Belajar bersama, berjuang bersama."*
+
+### 2.2 Palet Warna
+
 | Token | Hex | Kegunaan |
-| :--- | :--- | :--- |
-| `primary` | `#1D4ED8` (Royal Blue) | Tombol aksi utama, tab aktif, grafik skor utama |
-| `primary-hover` | `#1E40AF` | State hover/pressed tombol utama |
-| `primary-soft` | `#EFF6FF` | Latar highlight kartu *Daily Drop*, badge info |
-| `vip-gold` | `#D97706` (Amber Gold) | Badge **`VIP`**, sorotan kartu **`VIP Mingguan`**, ikon mahkota |
-| `vip-soft` | `#FEF3C7` (Amber 100) | Latar badge status `VIP User` aktif |
-| `bg-canvas` | `#F8FAFC` (Slate 50) | Latar utama aplikasi |
-| `surface` | `#FFFFFF` | Kartu soal, postingan Threads, modal, panel grafik |
-| `border` | `#E2E8F0` (Slate 200) | Pemisah tipis antar item & kartu |
-| `text-main` | `#0F172A` (Slate 900) | Teks soal, judul, postingan utama |
-| `text-muted` | `#64748B` (Slate 500) | Timestamp, chip metadata, label pendukung |
-| `success` | `#059669` (Emerald 600) | Lulus *passing grade*, jawaban benar, badge `CLEAN` |
-| `warning` | `#D97706` (Amber 600) | Tombol "Ragu-ragu", sisa kuota *Daily Drop* menipis, `Pasif 7+ hari` |
-| `danger` | `#DC2626` (Red 600) | Pelanggaran *proctoring*, waktu kurang dari 5 menit, jawaban salah, `Turun 15+ poin` |
+| --- | --- | --- |
+| `brand.primary` / Merah Kebangsaan | `#C6363C` | CTA utama, brand mark, indikator aktif |
+| `brand.primaryHover` | `#A92B30` | State hover CTA |
+| `brand.primarySoft` | `#FBECEC` | Background badge/label brand |
+| `ink.900` / Tinta Malam | `#17171B` | Teks utama, judul |
+| `ink.700` | `#3C3C44` | Teks sekunder |
+| `ink.500` | `#6F6F79` | Teks pendukung, caption, placeholder |
+| `surface.paper` / Kertas | `#FAF8F5` | Background halaman utama (hangat, tidak putih menyilaukan) |
+| `surface.card` | `#FFFFFF` | Kartu, feed item, panel soal |
+| `surface.subtle` / Abu Kabut | `#F1EDE8` | Background input, chip, hover ringan |
+| `border.default` | `#E4DFD8` | Garis pemisah & border kartu |
+| `feedback.success` / Hijau Lulus | `#2F8F5B` | Jawaban benar, status lolos |
+| `feedback.successSoft` | `#E8F5EE` | Background badge benar |
+| `feedback.danger` | `#C6363C` | Jawaban salah, laporan, status berhenti |
+| `feedback.warning` / Kuning Semangat | `#D99A2B` | Ragu-ragu, peringatan, streak |
+| `feedback.info` | `#3568B2` | Informasi, pengumuman |
+| `accent.gold` | `#E0A42B` | Pencapaian/target belajar |
 
-## 3. Tipografi
-- **UI, Komunitas & Teks Soal:** `Plus Jakarta Sans` (fallback `Inter`, sans-serif).
-- **Timer, Skor, Counter & Angka TIU:** `JetBrains Mono` dengan `tabular-nums` agar digit tidak bergoyang saat hitung mundur.
-- **Skala Dasar:** `12px` (badge/chip), `14px` (feed kompak/tabel), `16px` (teks soal/body), `18–20px` (judul kartu), `24–32px` (KPI skor/header halaman).
+Kontras teks utama pada `surface.paper` ≈ 16:1; `brand.primary` pada putih ≈ 5,3:1 (memenuhi WCAG AA untuk teks normal).
 
-## 4. Peta Layout Halaman Utama
+**Dark mode (V2, token disiapkan sekarang):** `surface.paper` → `#121215`, `surface.card` → `#1C1C21`, `ink.900` → `#F5F3F0`, `brand.primary` → `#E2545A`. Semua warna hanya diakses lewat CSS variable, tidak hardcode di komponen.
 
-### A. Publik & Onboarding
-1. **Landing Page (`/`):** Hero jelas (*nasibWNI — Tryout SKD Kisi-kisi 2026 + Proctoring Jujur + Komunitas Harian*), preview *Daily Drop* & grafik progres, perbandingan ringkas tier (`Gratis` / `VIP Harian Rp7.500` / `VIP Mingguan Rp39.000` / `Unlock Satuan Rp12.000`), CTA daftar gratis (**3x Tryout Gratis**).
-2. **Verifikasi Tahap 2 (`/verify-profile`):** *stepper* 2 langkah (`1. Akun dibuat` → `2. Lengkapi Data Diri`). Banner: *"Selesaikan data diri untuk mengaktifkan kode referralmu dan mencairkan bonus teman."* Form nama lengkap, gender, tanggal lahir, daerah (provinsi/kota), dan status pendidikan.
+### 2.3 Typography
 
-### B. Aplikasi User (`(app)`)
-3. **Dashboard (`/dashboard`):** ringkasan kuota tryout gratis, saldo kredit + tombol *Check-in Harian* & *Salin Kode Referral*, banner tipis *"Ingin bebas tryout harian/mingguan? Lihat Paket VIP"* (tampil hanya untuk non-VIP), input **"Punya Kode VIP Mentor/Bimbel?"** (checkbox *opt-in* `share_public_history` default tidak dicentang + catatan email/tanggal lahir/DM tetap privat), serta pintasan *Daily Drop* hari ini.
-4. **Paket VIP User (`/vip`):**
-   - Kartu status aktif di atas (contoh: *"VIP Mingguan Aktif • Berakhir 31 Des 2026, 20.53 WIB • Jatah hari ini: 1/2 • Minggu ini: 3/7"*), tombol **Perpanjang**.
-   - Perbandingan 3 kartu berdampingan (mobile: stack vertikal): **`Gratis`** | **`VIP Harian — Rp7.500`** | **`VIP Mingguan — Rp39.000` *(Badge "Paling Hemat" beraksen `vip-gold`)***.
-   - Catatan jelas per kartu: perbedaan **Review Web** vs **Unduh PDF (`Rp12.000` satuan)**, batas *fair-use*, dan *notice* **auto-stacking** bila user membeli paket berbeda saat masih aktif (mis. fitur review web `VIP Mingguan` mulai berlaku setelah masa `VIP Harian` selesai).
-   - Hint pembayaran: **QRIS** ditampilkan sebagai opsi default pada `VIP Harian` / `Unlock Satuan`; **QRIS + VA** pada `VIP Mingguan`.
-5. **Latihan Paket 5 Soal (`/practice`):** badge sisa kuota harian (`MiniPacketQuotaPill`: `Sisa hari ini: 2/2 paket` untuk Gratis, atau `Akses Bebas VIP` untuk VIP), kartu kategori & sub-topik 2026 (*Penalaran Induktif*, *Perbandingan 2–3 Data*, *Penalaran Matriks 3×3*, *Adaptasi TIK*), filter sub-topik terlemah, dan tombol **`Mulai Paket Acak (5 Soal)`**.
-6. **Daftar Tryout (`/tryout`):** label badge **`VIP User`** pada paket `VIP_USER_ONLY` dan **`VIP Mentor`** pada paket `VIP_MENTOR_ONLY`. Tombol `Mulai Tryout` selalu menampilkan sumber akses secara transparan: **`Pakai Akses VIP`**, **`Pakai Kuota Gratis (sisa X)`**, atau **`Pakai 10 Kredit`**.
-7. **Ruang Ujian (`MINI_PACKET` & `FULL_TRYOUT` — `/exam/[sessionId]`):**
-   - Header tipis: judul paket/sesi, timer mono, **`ProctorStatusPill`**, tombol Selesai.
-   - Desktop 2 kolom (70% kiri soal & opsi A–E min. tinggi `44px` + *Sebelumnya / Ragu-ragu / Selanjutnya* | 30% kanan preview webcam mini *collapsible* + grid nomor `1–110` atau `1–5`). Adaptif drawer di mobile.
-8. **Hasil & Paywall (`/results/[id]`):**
-   - **Terbuka Gratis:** skor TWK/TIU/TKP, status lulus PG, badge *proctoring* (`CLEAN` / `FLAGGED`), **`SubTopicMasteryCard`**, dan **`WeaknessInsightCard`** utuh tanpa blur.
-   - **Pembahasan Web:** bila `is_review_unlocked == true`, tampilkan pembahasan lengkap berlatar **`ReviewWatermark`** tipis diagonal `@username` (pointer-events none). Tombol **Unduh PDF** tetap terpisah bila `allow_pdf_export == false` (tampilkan CTA `Unlock PDF & Permanen — Rp12.000`).
-   - **Terkunci Penuh:** bila belum terbuka, tampilkan **`PaywallCard`** *soft-blur* menutupi daftar pembahasan & PDF dengan 2 opsi CTA: **`Buka Paket Ini (Rp12.000 • QRIS)`** dan **`Lihat VIP Mingguan (Rp39.000)`**.
-9. **Perkembangan Saya (`/progress`):** KPI (`StatCard`), **`ScoreTrendChart`** (`Total/TWK/TIU/TKP` + garis PG), **`SubTopicMasteryCard`** + **`WeaknessInsightCard`** + panel **Catatan dari Mentor** (badge `Baru` & chip sub-topik fokus), tabel riwayat tryout.
-10. **Komunitas Threads (`/community`):** *single-column feed* `max-w-2xl` (*mobile-first*), **`DailyDropCard`** ter-pin, tab filter (`Semua`, `Mengikuti`, `Daily Drop`, `TWK`, `TIU`, `TKP`, `TIPS`, `KENALAN`, `CURHAT`), modal `Tulis Thread`. Konten *hidden* menampilkan *placeholder* moderasi rapi.
-11. **Profil Pengguna (`/u/[username]`):** avatar, nama tampilan, **`VipBadge`** (jika `VIP User` aktif), `@username`, **`Ikuti`/`Mengikuti`**, **`Kirim Pesan`**, counter **`Pengikut | Mengikuti`**, chip `Daerah • Pendidikan (opsional) • Instansi Impian`, bio, tab `Thread | Balasan`. Pemilik melihat **`Edit Profil`**, **`Kode Referral`**, dan toggle izin `share_public_history` per cohort `VIP Mentor`.
-12. **Direct Message (`/messages`):** desktop *split-pane* (tab `Utama` & `Permintaan`, menu `Blokir / Laporkan`); mobile navigasi list → ruang chat penuh.
+| Peran | Font | Skala |
+| --- | --- | --- |
+| Display / Heading | **Plus Jakarta Sans** (700–800) | H1 32/40, H2 24/32, H3 18/26 (desktop); H1 26/34 (mobile) |
+| Body / UI | **Plus Jakarta Sans** (400–600) | Body 15/24, Small 13/20, Caption 12/16 |
+| Angka & Timer | **JetBrains Mono** (500–700) | Timer tryout 28/36, skor & statistik 20/28, `tabular-nums` |
 
-### C. Panel Mentor (`/mentor`)
-13. **Dashboard Cohort (`/mentor`):** kartu kuota kursi (`42/50 user`), salin `invite_code`, `Export CSV`, grafik rata-rata kelas, **Sub-topik Terlemah Kelas**, filter **`Perlu Perhatian`**, tabel peserta dengan **`AtRiskStudentPill`**.
-14. **Detail Track Anak Bimbingan (`/mentor/cohorts/[cohortId]/members/[userId]`):** badge cakupan data (`Hanya Paket Kelas` / `Termasuk Tryout Publik`), `ScoreTrendChart`, `SubTopicMasteryCard`, statistik *Daily Drop*, riwayat sesi & review, serta **`MentorFeedbackModal`**.
+Plus Jakarta Sans dipilih karena kualitas tipografi Indonesia yang baik dan karakter modern; fallback sistem `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`. Font di-self-host agar tidak bergantung CDN eksternal.
 
-### D. Panel Admin (`/admin`)
-15. **`/admin`:** KPI platform (user Tahap 1 vs Tahap 2, subscriber `VIP User` aktif, pendapatan order, laporan `OPEN`, kursi `VIP Mentor`).
-16. **`/admin/blueprints`:** *drag-and-drop* upload PDF/DOCX/CSV/JSON kisi-kisi, label versi, *progress stepper* worker, ringkasan ekstrak/reuse/generate.
-17. **`/admin/packets`:** kartu paket kategori tepat 5 soal, badge sumber, peringatan `Set Soal Identik` & `Butuh Aset Gambar`, modal tukar 1 soal, **`Publish Paket`**.
-18. **`/admin/questions`:** CRUD bank soal, modal varian isomorfik AI, antrean `AI_DRAFT` / `DUPLICATE_SUSPECT`.
-19. **`/admin/moderation`:** tab `Laporan Masuk` & `Semua Thread/Komentar`, badge pelapor unik, modal eksekusi moderasi.
-20. **`/admin/users`:** filter role/status, sanksi (`MUTED`/`SUSPENDED`/`BANNED`), koreksi data terkunci.
-21. **`/admin/vip-plans` *(Khusus `VIP User`)*:** CRUD `user_vip_plans` (harga, durasi, cap harian/mingguan, toggle `allow_review_unlock` & `allow_pdf_export`, aktif/nonaktif), tabel subscriber aktif, dan tombol *revoke* darurat.
-22. **`/admin/vip-mentors` *(Khusus `VIP Mentor` B2B)*:** CRUD `vip_cohorts`, *progress bar* kursi, reset kursi darurat (kurang dari 24 jam & 0 tryout), generate `invite_code`.
-23. **`/admin/audit-logs`:** tabel riwayat aksi admin (*read-only*).
+### 2.4 Spacing, Radius & Elevasi
+- **Spacing scale (grid 4 px):** `2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64`.
+- **Radius:** `sm 8 px` (input, chip), `md 12 px` (kartu soal, tombol), `lg 16 px` (panel, modal), `full 9999 px` (avatar, pill, CTA feed).
+- **Elevasi:** `shadow-sm` (kartu feed), `shadow-md` (dropdown/popover), `shadow-lg` (modal). Gunakan border tipis alih-alih bayangan berat; tidak ada glassmorphism berlebih.
+- **Ikon:** Lucide Icons (stroke 1.75 px, konsisten 20 px default, 24 px di navigasi utama). Ikon selalu disertai label/aria-label.
 
-## 5. Komponen Kunci Reusable
-- **`VipTierCard` & `VipBadge`:** kartu perbandingan tier di `/vip` dan badge emas kecil `VIP`.
-- **`MiniPacketQuotaPill`:** indikator sisa kuota `Mini Packet` harian (`2/2` atau `Akses Bebas VIP`).
-- **`ReviewWatermark`:** *overlay* tipis berulang `@username` di seluruh halaman pembahasan web yang terbuka (`user-select: none` ringan sebagai friksi *copy-paste*).
-- **`PaywallCard`:** *soft-blur* daftar pembahasan/PDF dengan CTA **Unlock Satuan (Rp12.000)** & **VIP Mingguan (Rp39.000)**.
-- **`DailyDropCard`, `ThreadItem`, `ReplyItem`, `ReportModal`, `FollowButton`, `ProfileEditModal`, `VerificationBanner`.**
-- **`ProctorStatusPill`, `CreditBadge`, `CheckinModal`, `ConversationList`, `ChatBubble`, `ChatInput`.**
-- **`ScoreTrendChart`, `SubTopicMasteryCard`, `WeaknessInsightCard`, `StreakCard`, `ProgressDeltaBadge`, `AtRiskStudentPill`, `MentorFeedbackModal`.**
+## 3. Design System (Komponen Inti)
 
-## 6. Aksesibilitas & State
-- *Skeleton loader* untuk *feed*, grafik, katalog VIP, dan daftar paket.
-- Modal izin kamera ramah saat ditolak browser (tawarkan panduan atau pindah ke `Mode Casual`).
-- Kontras teks minimal WCAG AA (`4.5:1`) dan area klik opsi jawaban minimal `44px`.
+| Komponen | Varian | Aturan |
+| --- | --- | --- |
+| `Button` | `primary`, `secondary`, `ghost`, `danger`; ukuran `sm/md/lg` | Tinggi min 40 px (mobile 44 px), radius 12 px, state hover/active/disabled/loading jelas |
+| `Input` / `Textarea` | `default`, `error`, `withIcon` | Label selalu tampil, pesan error di bawah, focus ring `brand.primary` 2 px |
+| `Card` | `flat`, `elevated`, `interactive` | Padding 16–24 px, radius 16 px, border `border.default` |
+| `Badge` / `Chip` | `brand`, `success`, `warning`, `neutral` | Pill 12 px, used untuk kategori, kesulitan, status |
+| `PostCard` | teks, +gambar, +repost | Avatar 40 px, nama + `@username` + waktu relatif, body ≤ 5 baris dengan "Baca selengkapnya", grid gambar 1–4, label "Memposting ulang @…" pada repost, aksi Like/Komentar/Repost/Bookmark/Share |
+| `QuestionCard` | latihan, pembahasan, mode ujian | Nomor soal, kategori & materi, stem, opsi A–E (radio-like), tombol "Tandai ragu-ragu"/"Simpan", pembahasan muncul sesuai mode |
+| `TimerPill` | normal, warning (< 10 menit), danger (< 3 menit) | `tabular-nums`, sticky di header tryout, tidak memicu layout shift |
+| `ProgressBar` | progres sesi, target harian | Tinggi 6 px, warna `brand.primary` |
+| `NavTab` | desktop sidebar, mobile bottom bar | Indikator aktif berupa pill/underline + warna brand |
+| `Modal` / `Sheet` | konfirmasi submit, lapor, hapus | Focus trap, Escape untuk tutup, konfirmasi untuk aksi destruktif |
+| `EmptyState` | feed kosong, soal tidak ditemukan | Ilustrasi sederhana + ajakan konkret (mis. "Ikuti 3 teman pertama") |
+| `Toast` | success, error, info | Pojok kanan bawah (desktop), atas (mobile), auto-dismiss 4 detik |
+
+## 4. Layout & Navigasi
+
+### 4.1 Desktop (≥ 1024 px) — 3 Kolom
+```text
+┌──────────────┬─────────────────────────────┬──────────────────┐
+│ Sidebar 240  │ Konten utama (maks 680 px)  │ Rail kanan 300   │
+│ - Beranda    │ Feed / Latihan / Tryout /   │ - Progres saya   │
+│ - Bank Soal  │   Dashboard / Profil        │ - Target harian  │
+│ - Tryout     │                             │ - Trending       │
+│ - Dashboard  │                             │ - Siap diikuti   │
+│ - Notifikasi │                             │ - Info regulasi  │
+│ - Profil     │                             │                  │
+│ - [Admin]    │                             │                  │
+└──────────────┴─────────────────────────────┴──────────────────┘
+```
+Halaman latihan & tryout memakai **layout fokus 1 kolom** (sidebar tetap, rail kanan disembunyikan) agar perhatian tidak terpecah.
+
+### 4.2 Mobile (≤ 768 px) — Bottom Navigation 5 Tab
+`Beranda` · `Latihan` · `Tryout` · `Notifikasi` · `Profil`
+- Header sticky 56 px dengan wordmark + tombol pencarian & notifikasi (di halaman tertentu).
+- Komposer postingan berupa tombol mengambang (`FAB`) di Beranda.
+- Target sentuh minimum 44 × 44 px; area aman bottom nav memperhatikan `safe-area-inset-bottom`.
+
+### 4.3 Peta Navigasi Halaman
+
+```mermaid
+flowchart LR
+  L[Landing / About] --> AUTH[Login / Register / Lupa Password / Verifikasi]
+  AUTH --> FEED[Beranda: Feed Mengikuti & Untuk Kamu]
+  FEED --> POST[Detail Postingan & Balasan]
+  FEED --> COMPOSE[Komposer Post]
+  FEED --> EXPLORE[Jelajahi: Pencarian & Hashtag]
+  FEED --> DASH[Dashboard Belajar]
+  DASH --> BANK[Bank Soal: TWK / TIU / TKP]
+  BANK --> FILTER[Filter Materi & Kesulitan]
+  FILTER --> PRACTICE[Sesi Latihan / Pembahasan]
+  DASH --> TO_LIST[Daftar Tryout]
+  TO_LIST --> TO_INTRO[Intro & Profil Penilaian]
+  TO_INTRO --> TO_EXAM[Ujian: Timer + Navigasi Nomor]
+  TO_EXAM --> TO_RESULT[Hasil Nilai per Subtes]
+  TO_RESULT --> TO_REVIEW[Pembahasan Tryout]
+  FEED --> PROFIL[Profil Saya / Profil Pengguna]
+  PROFIL --> SETTINGS[Pengaturan Akun]
+  FEED --> NOTIF[Notifikasi]
+  NOTIF --> POST
+  SETTINGS --> ADMIN[Admin Dashboard: Role ≥ Moderator]
+  ADMIN --> ADM_Q[Kelola Soal & Profil Penilaian]
+  ADMIN --> ADM_MOD[Moderasi & Laporan]
+  ADMIN --> ADM_USER[Kelola Pengguna & Pengumuman]
+```
+
+## 5. Rancangan Halaman per Layar
+
+| Halaman | Tujuan | Elemen utama | Interaksi kunci |
+| --- | --- | --- | --- |
+| **Landing** | Memperkenalkan konsep & ajakan daftar | Hero + tagline, dua kartu pilar (Akademik & Komunitas), cuplikan feed & statistik generik, CTA "Mulai Berjuang" | Daftar / Login; use-case guest boleh lihat bank soal terbatas |
+| **Auth** | Masuk & daftar | Form email/username/password, validasi inline, tautan lupa password, pesan verifikasi | Submit → session + redirect ke Beranda |
+| **Beranda (Feed)** | Jantung komunitas | Tab `Mengikuti` / `Untuk Kamu`, komposer 1 baris, daftar `PostCard`, rail kanan (progres & saran follow) | Like, komentar, bookmark, buka detail, laporkan |
+| **Detail Post** | Diskusi mendalam | Post utama + utas komentar/balasan + input balasan | Balas, like, bookmark, blokir/mute |
+| **Jelajahi / Hashtag** | Temukan topik & teman | Kolom pencarian, daftar hashtag aktif, tab `Postingan` / `Pengguna` | Klik hashtag, follow pengguna |
+| **Bank Soal** | Memilih latihan | Tab TWK/TIU/TKP, chip materi, filter kesulitan & status, pencarian, daftar ringkas soal/favorit | Mulai sesi latihan, tandai favorit |
+| **Sesi Latihan** | Berlatih + belajar | Header nomor `3/10` + progress bar, `QuestionCard`, tombol Sebelumnya/Selanjutnya, panel pembahasan (mode latihan) atau hasil di akhir (mode kuiz) | Jawab, tandai, lihat pembahasan, selesai |
+| **Daftar Tryout** | Pilih simulasi | Kartu paket: jumlah soal, durasi, profil penilaian/ambang batas, status sudah dikerjakan & skor terbaik | Mulai tryout |
+| **Halaman Tryout (Ujian)** | Simulasi CAT | Sticky header: judul, `TimerPill`, tombol "Selesai & Kumpulkan"; area soal; panel navigasi nomor (grid 5×n) dengan legenda warna: belum dijawab / dijawab / ragu-ragu | Pilih jawaban (autosave), tandai ragu-ragu, pindah nomor, submit dengan konfirmasi |
+| **Hasil Tryout** | Evaluasi | Skor total besar, kartu TWK/TIU/TKP + ambang batas, ringkasan benar/salah/kosong & waktu, tombol "Bahas Semua Soal" | Lihat pembahasan, ulangi |
+| **Dashboard** | Motivasi & arah belajar | Kartu ringkasan (soal dikerjakan, akurasi, nilai terakhir, streak), statistik per subtes, grafik nilai (V2), target belajar, aktivitas komunitas, rekomendasi latihan | Klik rekomendasi → latihan; atur target |
+| **Profil Komunitas** | Identitas & jejak | Avatar, nama, `@username`, bio, statistik follow/post, tab `Postingan` / `Komentar` / `Tersimpan` (bookmark, V2) | Follow/unfollow, block/mute/report, edit profil (own) |
+| **Notifikasi** | Kesempatan balas | Tab `Semua` / `Belum dibaca`, item dengan avatar aktor + ringkasan aksi + waktu relatif, tombol "Tandai semua dibaca" | Klik item → post/komentar/profil |
+| **Pengaturan Akun** | Kontrol akun & privasi | Ubah profil, ganti password, preferensi notifikasi, keamanan session, kebijakan privasi | Simpan / cabut session |
+| **Admin Dashboard** | Kelola platform | Sidebar admin: Ringkasan, Pengguna, Kategori & Materi, Soal & Pembahasan, Tryout & Profil Penilaian, Laporan/Moderasi, Pengumuman, Audit Log | Filter, tinjau, tindakan dengan konfirmasi + alasan wajib |
+
+### 5.1 Detail Penting: Status Soal di Tryout
+- Belum dijawab: border `border.default`, angka abu.
+- Dijawab: background `brand.primarySoft`, angka `brand.primary`.
+- Ragu-ragu: background `feedback.warningSoft`, ikon bendera kecil; tetap dihitung jika ada jawaban.
+- Soal aktif: ring 2 px `ink.900`.
+
+### 5.2 Detail Penting: Komposer & Feed
+- Hitung karakter real-time (`420/500`) dengan peringatan di ≥ 450.
+- Pratinjau gambar dengan tombol hapus; unggah progres tampil sebelum post dipublikasikan.
+- Feed memakai cursor pagination & skeleton loading (3 kartu) tanpa layout shift.
+- Konten dari akun yang diblokir/mute tidak muncul; konten yang dihapus menampilkan placeholder *"Postingan tidak tersedia"*.
+
+## 6. Responsivitas & Aksesibilitas
+
+| Breakpoint | Perilaku |
+| --- | --- |
+| < 640 px | 1 kolom, bottom nav, header ringkas, grid gambar 2 kolom, panel nomor tryout berupa bottom sheet |
+| 640–1023 px | 1 kolom konten + rail kanan disembunyikan, sidebar menjadi drawer |
+| ≥ 1024 px | 3 kolom desktop; halaman ujian 2 kolom (soal + panel nomor) |
+| ≥ 1440 px | Konten utama tetap dibatasi 680 px agar baris teks nyaman dibaca |
+
+Aksesibilitas: semantik HTML (`nav`, `main`, `article`, `button` bukan `div` klikabel), `aria-live` untuk timer & notifikasi, fokus terlihat, navigasi keyboard penuh di halaman tryout, `prefers-reduced-motion` dihormati, alt text wajib untuk gambar postingan.
+
+## 7. Dark Mode
+
+Token dark mode didefinisikan di §2.2 dan diterapkan lewat `data-theme="dark"` pada `<html>`. MVP menggunakan tema terang; sakelar tema & persistensi preferensi diaktifkan di **V2**. Seluruh komponen wajib memakai token CSS agar tidak perlu refactor saat dark mode aktif.
+
+## 7.1 Pengiriman Aset Ringan (Tanpa Pengurangan Desain)
+
+Seluruh palet, tipografi, layout, komponen, responsivitas, dan dekorasi di dokumen ini **tetap diterapkan 100%**. Yang dioptimasi hanyalah *cara aset dikirim* agar VPS 1 vCPU/1 GB tetap responsif:
+
+| Aspek | Optimasi | Dampak ke desain |
+| --- | --- | --- |
+| Font | Self-host **woff2 subset** (Latin + Latin-ext) untuk Plus Jakarta Sans (400/600/700/800) & JetBrains Mono (500/700), `font-display: swap` | Identitas tipografi identik, tanpa request CDN |
+| Ikon | Lucide diimpor per ikon (tree-shaken), stroke 1.75 px | Ikon & ukuran identik |
+| Animasi | CSS transition/transform saja; **tanpa library animasi**; hormati `prefers-reduced-motion` | Interaksi tetap halus & konsisten |
+| Gambar postingan | `sharp` → **1 varian WebP** (maks 1080 px, q75, ≤ 5 MB asli, 4 gambar/post), ditampilkan responsif via CSS `object-fit` | Grid 1–4 gambar & kualitas visual tetap sesuai §5.2 |
+| JavaScript | **Server Components sebagai default**; `'use client'` hanya pada komposer, aksi like/komentar, timer & grid tryout, SSE listener, dan modal | Tampilan & interaksi identik, initial JS ≤ 130 KB gzip |
+| CSS | Tailwind v4 + token CSS variable, utility yang dipakai saja (auto-purge) | Design system utuh |
+
+**Larangan:** mengurangi palet, menghapus komponen, menyederhanakan layout 3 kolom/bottom nav, menurunkan target aksesibilitas, atau mengganti font demi menghemat resource.
+
+## 7.2 Adaptasi Android APK (Capacitor WebView)
+
+Tampilan di APK **identik dengan versi Web mobile** (satu codebase), dengan penyesuaian native ringan:
+- `viewport-fit=cover` + `padding-bottom: max(12px, env(safe-area-inset-bottom))` pada bottom nav agar tidak tertutup gestur Android.
+- Status bar mengikuti `surface.paper` (`#FAF8F5`), ikon gelap; diaktifkan lewat `@capacitor/status-bar` saat runtime Android.
+- Tombol **Back Android**: jika modal/tryout terbuka → tutup/konfirmasi; jika di tab selain Beranda → kembali ke Beranda; di Beranda → biarkan sistem keluar.
+- Tidak ada halaman native terpisah; seluruh interaksi (termasuk SSE notifikasi & upload gambar) memakai endpoint `/api/v1/*` yang sama dengan Web.
+- Target layar 360–412 px (umum Android), font & target sentuh ≥ 44 px tetap sesuai §6.
+
+## 8. Aset & Referensi Desain
+
+- Ikon: Lucide Icons (`lucide-react`).
+- Font: Plus Jakarta Sans & JetBrains Mono (self-host via `next/font/local`).
+- Ilustrasi/empty state: SVG buatan sendiri dengan palet di atas; tidak memakai aset pihak lain tanpa lisensi.
+- Referensi konsep (bukan untuk disalin): kesederhanaan feed Threads, kejelasan navigasi nomor pada antarmuka CAT, dan keterbacaan kartu soal pada platform latihan modern.

@@ -1,12 +1,19 @@
 package database
 
-import "github.com/redis/go-redis/v9"
+import (
+	"context"
 
-// NewRedisClient initializes a Redis 7 client from a Redis URL.
-func NewRedisClient(redisURL string) (*redis.Client, error) {
-	opts, err := redis.ParseURL(redisURL)
+	"github.com/redis/go-redis/v9"
+)
+
+func NewRedis(url string) (*redis.Client, error) {
+	opts, err := redis.ParseURL(url)
 	if err != nil {
 		return nil, err
 	}
 	return redis.NewClient(opts), nil
+}
+
+func PingRedis(ctx context.Context, r *redis.Client) error {
+	return r.Ping(ctx).Err()
 }

@@ -1,53 +1,54 @@
-# Technology Stack — nasibWNI
+# TECH_STACK — Analisis & Rekomendasi Teknologi: nasibWNI
 
-## 1. Frontend (Web Client)
-| Kategori | Teknologi | Peran & Alasan |
-| :--- | :--- | :--- |
-| Framework | Next.js (App Router) | SEO landing page kuat, struktur route bersih, performa tinggi |
-| Library & Bahasa | React 19 + TypeScript (`strict`) | Keamanan tipe data dan produktivitas komponen |
-| Styling | Tailwind CSS v4 | Pengembangan UI responsif (*mobile-first* & *desktop-first* CAT) |
-| State & Data | TanStack Query + Zustand | Caching API, invalidasi *feed*/progres/status VIP, state timer ujian |
-| Form & Validasi | React Hook Form + Zod | Validasi form Verifikasi Tahap 2, modal profil, report, admin |
-| Visualisasi Grafik | `recharts` | Grafik tren skor, *bar/radar* sub-topik (User & Mentor) |
-| Face Proctoring | `@mediapipe/tasks-vision` | Deteksi wajah 100% *client-side* tanpa beban stream di server |
-| Real-Time Chat | Native Browser `WebSocket` API | Koneksi DM *real-time* dengan *auto-reconnect* |
-| Icon | `lucide-react` | Ringan, konsisten |
-| PDF Hasil Evaluasi | Print-friendly React view (Browser PDF) | Beban RAM VPS nol; API data tetap terkunci bila `allow_pdf_export == false` |
+| Field | Nilai |
+| --- | --- |
+| Versi | 2.0 (Go backend + Redis + Next.js frontend, sesuai struktur `Ash2-bit/Projek-nasibWNI`) |
+| Prioritas | Biaya operasional terjangkau, mudah dikembangkan/dipelihara, aman, satu VPS, siap Web + APK |
+| Constraint | VPS sendiri; target **1 vCPU / 2 GB RAM / 30–40 GB NVMe**, Ubuntu 24.04 LTS |
 
-## 2. Backend (API Server & Worker)
-| Kategori | Teknologi | Peran & Alasan |
-| :--- | :--- | :--- |
-| Bahasa | Go 1.22+ | Konkurensi tinggi, hemat RAM di VPS murah, *single binary* |
-| Web Framework | Go Fiber (v2/v3) | Performa tinggi, gaya routing familiar, dukungan WebSocket native |
-| DB Driver & Query | `pgx/v5` + `sqlc` | SQL murni *type-safe*, aman SQLi, minim *overhead* ORM |
-| Cache, Lock & Queue | Redis 7 (`go-redis/v9`) | Atomik `SETNX` + `DECR`/Lua *Daily Drop*, counter `Mini Packet` harian, cache `vip:active:*`, Pub/Sub DM, *rate limit*, antrean upload kisi-kisi |
-| Migrasi Database | `golang-migrate` (atau `goose`) | Versioning skema database rapi & reproducible |
-| Validasi Request | `go-playground/validator` | Validasi payload DTO di handler |
-| Autentikasi | JWT (`HttpOnly`, `Secure`, `SameSite` Cookie) + Google OAuth2 | Aman dari XSS untuk sesi web Next.js |
-| Ekspor CSV Mentor | Go standard `encoding/csv` | Streaming rekap nilai peserta cohort ringan |
+## 1. Perbandingan & Keputusan
 
-## 3. Data, Vektor & Ekosistem AI
-| Kategori | Teknologi | Peran & Alasan |
-| :--- | :--- | :--- |
-| Database Utama | PostgreSQL 16 | *Source of truth* ACID, *row lock* (`SELECT ... FOR UPDATE`), snapshot entitlement `user_vip_subscriptions`, analitik |
-| Vector & Hybrid Search | **`pgvector`** + PostgreSQL `tsvector` (FTS) | *Embedding* korpus kisi-kisi/dokumen resmi & bank soal untuk *hybrid retrieval* dan deduplikasi semantik satu transaksi |
-| LLM Provider | Gemini API (utama) + Groq (cadangan cepat) | Ekstraksi kisi-kisi, *draft* parafrasa/soal isomorfik TWK/TKP/TIU Verbal berformat JSON |
-| Generator Numerik | Script deterministik (Go / Python) | Pembangkit soal & pembahasan TIU Numerik (termasuk perbandingan 2–3 data) 100% akurat matematis |
-| Aset TIU Figural | Manual Figma / Parametric SVG Generator (ekspansi) | Penalaran matriks 3×3, serial, dan analogi gambar presisi tinggi (tanpa model gambar difusi) |
-| Ekspansi Worker AI *(Opsional)* | Python FastAPI microservice (internal) | Parsing PDF kompleks / *embedding* lokal / generator numerik & SVG saat beban bertambah |
-| Riset Lanjutan *(Phase 2)* | Fine-tuning QLoRA (Google Colab GPU T4) | Eksperimen generator varian isomorfik berbasis pasangan `parent_question_id` `VERIFIED` |
+| Lapisan | Opsi | Keputusan & Alasan |
+| --- | --- | --- |
+| Frontend | **Next.js 15 App Router + React 19 + TypeScript strict + Tailwind v4** vs SvelteKit vs SPA | **✅ Next.js**: SEO landing, RSC → JS klien kecil (~103 kB shared), satu codebase Web + APK |
+| Backend | **Go 1.24 (`net/http` ServeMux)** vs Node/Fastify vs Django | **✅ Go**: biner statis tunggal, RAM ~30–60 MB, concurrent tinggi, cocok untuk API + worker di VPS kecil (mengikuti struktur repo referensi) |
+| DB Driver | **`pgx/v5/pgxpool` + `sqlc`** (`sqlc.yaml` & `queries/`) vs ORM | **✅ pgx + sqlc**: SQL murni type-safe, minim overhead, aman dari SQLi dengan parameter binding |
+| Database | **PostgreSQL 16** | Source of truth ACID, `citext`, `pg_trgm`, JSONB, row lock |
+| Cache / Queue / PubSub | **Redis 7 (`go-redis/v9`)** | Cache feed/kategori/trending, rate limit `INCR+EXPIRE`, SSE Pub/Sub, delayed job `ZSET` + antrean `LIST`, trending `ZINCRBY` (sesuai keputusan pemilik proyek untuk mengikuti repo referensi) |
+| Autentikasi | **JWT HS256 (stdlib) + Argon2id** di cookie `HttpOnly; Secure; SameSite=Lax` | Aman dari XSS, sesi bisa dicabut lewat `user_sessions`/suspend; tanpa vendor eksternal |
+| Migrasi | SQL `backend/migrations/*.up.sql` + `run.sh` idempoten | Reproducible, tanpa binary tambahan, tercatat di `schema_migrations` |
+| Realtime | SSE `/api/v1/notifications/stream` via Redis Pub/Sub + fallback polling | Satu arah, ringan, Caddy `flush_interval -1` |
+| Storage | Disk lokal + validasi magic bytes (UUID) → S3/R2 di V2 | Hemat, aman, `StorageService` mudah diganti |
+| Deploy | Docker Compose: `api`, `worker`, `web`, `postgres`, `redis`, `caddy` | Satu VPS, TLS otomatis Let's Encrypt |
+| Backup | `pg_dump | zstd` harian (systemd timer) + offsite opsional | Retensi 30 hari, restore drill wajib |
+| Monitoring | Uptime Kuma eksternal + log terstruktur Go/JSON | Ringan; Netdata opsional ≥ 2 GB |
+| Android APK | **Capacitor 7** WebView → `APP_URL` HTTPS + PWA manifest | Satu codebase UI, build via GitHub Actions |
 
-## 4. Infrastruktur & Layanan Pihak Ketiga
-| Kategori | Teknologi | Peran |
-| :--- | :--- | :--- |
-| Containerization | Docker & Docker Compose | Lokal & deployment produksi yang seragam |
-| Reverse Proxy / TLS | Caddy atau Nginx | HTTPS otomatis & proxy WebSocket (`/api/v1/chat/ws`) |
-| Hosting MVP | 1 VPS Linux (Docker Compose: Go + PostgreSQL + Redis); Next.js di Vercel atau VPS yang sama | Biaya awal sangat hemat |
-| Object Storage | Cloudflare R2 (S3-compatible) | Upload berkas PDF/DOCX kisi-kisi, gambar/SVG soal, avatar user |
-| Payment Gateway | Midtrans (Snap / Core API) | **QRIS utama** untuk nominal mikro (`VIP Harian Rp7.500`, `Unlock Satuan Rp12.000`); **QRIS + VA** untuk nominal lebih besar (`VIP Mingguan Rp39.000` / *bundle*) via webhook idempotent |
-| Anti-Bot | Cloudflare Turnstile | Melindungi registrasi, referral, *check-in*, dan *Daily Drop* dari *bot* |
-| Email Transaksional | SMTP / Resend | Verifikasi email akun Tahap 1 & reset password |
+## 2. Topologi
 
-## 5. Catatan Teknis Kunci
-- **Snapshot Entitlement `VIP User`:** seluruh aturan tier (`is_unlimited_tryout`, `daily_tryout_cap`, `weekly_tryout_cap`, `unlimited_mini_packet`, `allow_review_unlock`, `allow_pdf_export`) disalin dari `user_vip_plans` ke `user_vip_subscriptions` saat pembayaran terkonfirmasi `PAID`, sehingga perubahan harga/fitur di masa depan tidak merusak hak pelanggan aktif.
-- **Invalidasi Cache Cepat:** `vip:active:{uid}` disimpan di Redis (TTL 5–10 menit) dan wajib dihapus otomatis saat webhook `PAID` maupun aksi *revoke* admin.
+```mermaid
+flowchart LR
+  U[Browser / PWA / APK Capacitor] -->|HTTPS| C[Caddy 2 + Let's Encrypt]
+  C -->|/api/*| API[Go API :8080]
+  C -->|/*| WEB[Next.js :3000]
+  API --> PG[(PostgreSQL 16)]
+  API --> RD[(Redis 7)]
+  WK[Go Worker] --> PG
+  WK --> RD
+  API --> FS[(Uploads lokal)]
+```
+
+## 3. Anggaran RAM (1 vCPU / 2 GB)
+| Proses | Perkiraan |
+| --- | --- |
+| OS + Caddy | ~150 MB |
+| PostgreSQL (`shared_buffers=128MB`, `max_connections=30`) | ~250 MB |
+| Redis (`maxmemory=128mb`, noeviction) | ~80–130 MB |
+| Go API + Go Worker | ~80–120 MB |
+| Next.js (`--max-old-space-size=384`) | ~250–350 MB |
+| Headroom | ~1 GB |
+
+Jika VPS 1 GB + swap: turunkan `NODE_OPTIONS=--max-old-space-size=256`, Redis `maxmemory=64mb`, PG `shared_buffers=64MB`.
+
+## 4. Build Web + APK
+Lihat [`DEPLOY.md`](./DEPLOY.md) untuk urutan lengkap: push repo → setup VPS → isi `.env` → `deploy-vps.ps1` → GitHub Secrets → workflow `Build APK nasibWNI`.
